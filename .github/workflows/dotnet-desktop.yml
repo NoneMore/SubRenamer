@@ -122,7 +122,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: SubRenamer with FFsubsync 0.5.1
           body: |
-            Bundled FFsubsync 0.5.1 with SubRenamer-compatible server mode.
+            Bundled FFsubsync 0.5.1 with SubRenamer-compatible server mode and a local FFT short-reference boundary fix.
             All four platform builds must pass the frozen-engine sync smoke test.
             Optional Torch/Whisper features are not bundled. FFmpeg 6.1.1 is included.
           files: release/*

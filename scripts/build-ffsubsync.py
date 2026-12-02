@@ -37,6 +37,31 @@ Path(ffsubsync.__file__).with_name("_frozen_version.py").write_text(
     f'FFSUBSYNC_VERSION = "{VERSION}"\n', encoding="utf-8"
 )
 
+# FFsubsync 0.5.1 uses a negative slice start when the allowed shift exceeds
+# a short reference's FFT window; that masks valid offsets. Clamp both
+# indices, including the endpoints. Fail if the pinned source changes.
+aligners = Path(ffsubsync.__file__).with_name("aligners.py")
+source = aligners.read_text(encoding="utf-8")
+old_mask = "        convolve[: _offset_to_index(-self.max_offset_samples)] = float(\"-inf\")\n        convolve[_offset_to_index(self.max_offset_samples) :] = float(\"-inf\")"
+new_mask = "        lower = max(0, _offset_to_index(-self.max_offset_samples))\n        upper = min(len(convolve), _offset_to_index(self.max_offset_samples) + 1)\n        convolve[:lower] = float(\"-inf\")\n        convolve[upper:] = float(\"-inf\")"
+if source.count(old_mask) != 1:
+    raise RuntimeError("Unexpected FFsubsync 0.5.1 FFT alignment source")
+aligners.write_text(source.replace(old_mask, new_mask), encoding="utf-8")
+# Import in a fresh process so the test cannot accidentally use a cached module.
+subprocess.run([sys.executable, "-c", """
+import numpy as np
+from ffsubsync.aligners import FFTAligner
+ref = np.zeros(2900)
+shifted = np.zeros(3200)
+for a, b in [(2,4),(7,8),(10,13),(18,20),(25,29)]:
+    ref[a*100:b*100] = 1
+    shifted[(a+3)*100:(b+3)*100] = 1
+for limit in (500, 6000, 12000):
+    assert FFTAligner(limit).fit_transform(ref, shifted) == -300
+    assert FFTAligner(limit).fit_transform(shifted, ref) == 300
+print("FFT short-reference regression passed")
+"""], check=True)
+
 def download(name):
     url = f"https://github.com/eugeneware/ffmpeg-static/releases/download/{FFMPEG_TAG}/{name}"
     request = urllib.request.Request(url, headers={"User-Agent": "SubRenamer-CI"})
