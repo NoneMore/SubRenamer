@@ -133,6 +133,49 @@ with tempfile.TemporaryDirectory(prefix="ffsubsync-test-") as tmp:
         assert abs((a.start - b.start).total_seconds()) <= 0.15, (a, b)
         assert abs((a.end - b.end).total_seconds()) <= 0.15, (a, b)
 
+# End-to-end split regression: scaled upstream test_recovers_mid_file_break.
+# Both halves contain substantial matching speech time, so penalty 5 is meaningful.
+with tempfile.TemporaryDirectory(prefix="ffsubsync-split-") as tmp:
+    import srt
+    from datetime import timedelta
+    tmp = Path(tmp)
+    reference = tmp / "reference.srt"
+    shifted = tmp / "piecewise subtitle.srt"
+    video = tmp / "reference.mkv"
+
+    def make_cues(intervals):
+        return srt.compose([
+            srt.Subtitle(i, timedelta(seconds=a), timedelta(seconds=b), f"Test {i}")
+            for i, (a, b) in enumerate(intervals, 1)
+        ])
+
+    expected = [(8, 11.2), (24, 31.2), (136, 140.8), (152, 160)]
+    original = [(8, 11.2), (24, 31.2), (88, 92.8), (104, 112)]
+    reference.write_text(make_cues(expected), encoding="utf-8")
+    shifted.write_text(make_cues(original), encoding="utf-8")
+    subprocess.run([
+        str(WORK / ("ffmpeg" + suffix)), "-nostdin", "-v", "error",
+        "-f", "lavfi", "-i", "color=c=black:s=32x32:r=1:d=176",
+        "-f", "lavfi", "-i", "anullsrc=r=16000:cl=mono", "-i", str(reference),
+        "-map", "0:v", "-map", "1:a", "-map", "2:s",
+        "-c:v", "ffv1", "-c:a", "pcm_s16le", "-c:s", "srt", "-t", "176", str(video),
+    ], check=True, timeout=60)
+    command = f'add:"{video.as_posix()}" -i "{shifted.as_posix()}" --overwrite-input --no-fix-framerate --split-penalty 5 --max-offset-seconds 56'
+    proc = subprocess.run([str(exe), "--server"], input=command + "\nstart\nexit\n",
+                          text=True, encoding="utf-8", errors="replace",
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180)
+    print(proc.stdout)
+    proc.check_returncode()
+    states = [json.loads(line[9:])["status"] for line in proc.stdout.splitlines()
+              if line.startswith("[SERVER] ")]
+    assert states == ["ready", "added", "running", "done", "ready", "exit"], states
+    actual = list(srt.parse(shifted.read_text(encoding="utf-8-sig")))
+    assert len(actual) == len(expected), actual
+    for cue, (a, b) in zip(actual, expected):
+        assert abs(cue.start.total_seconds() - a) <= 0.15, cue
+        assert abs(cue.end.total_seconds() - b) <= 0.15, cue
+    print("Piecewise sync: both sections matched within 150 ms")
+
 shutil.copy2(exe, target)
 target.chmod(0o755)
 print(f"Verified {target}")

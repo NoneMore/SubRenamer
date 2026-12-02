@@ -140,4 +140,13 @@
     <system:String x:Key="App.Strings.SubSyncBinDownloadDone">FFsubsync 下载成功</system:String>
     <system:String x:Key="App.Strings.ProgressDialogCancel">取消</system:String>
     <system:String x:Key="App.Strings.ProgressDialogDone">完成</system:String>
+    <system:String x:Key="App.Strings.SettingsSubSyncPiecewise">分段同步（ALASS 风格）</system:String>
+    <system:String x:Key="App.Strings.SettingsSubSyncPiecewiseHint">关闭后使用全局同步。分段模式适合镜头增删的片源，耗时可能更长。</system:String>
+    <system:String x:Key="App.Strings.SettingsSubSyncPenalty">分段惩罚系数</system:String>
+    <system:String x:Key="App.Strings.SettingsSubSyncPenalty2">激进（2）</system:String>
+    <system:String x:Key="App.Strings.SettingsSubSyncPenalty5">标准（5）</system:String>
+    <system:String x:Key="App.Strings.SettingsSubSyncPenalty10">保守（10）</system:String>
+    <system:String x:Key="App.Strings.SettingsSubSyncPenalty20">非常保守（20）</system:String>
+    <system:String x:Key="App.Strings.SettingsSubSyncBackup">调轴前备份原字幕</system:String>
+    <system:String x:Key="App.Strings.SettingsSubSyncBackupHint">每次调轴生成独立的 .sync.bak 文件，不覆盖旧备份。备份失败则跳过该字幕。</system:String>
 </ResourceDictionary>

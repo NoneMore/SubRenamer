@@ -140,4 +140,13 @@
     <system:String x:Key="App.Strings.SubSyncBinDownloadDone">FFsubsync のダウンロードに成功しました</system:String>
     <system:String x:Key="App.Strings.ProgressDialogCancel">キャンセル</system:String>
     <system:String x:Key="App.Strings.ProgressDialogDone">完了</system:String>
+    <system:String x:Key="App.Strings.SettingsSubSyncPiecewise">区間同期（ALASS 方式）</system:String>
+    <system:String x:Key="App.Strings.SettingsSubSyncPiecewiseHint">オフにすると全体同期になります。区間同期はシーンの追加・削除に対応し、処理時間が長くなる場合があります。</system:String>
+    <system:String x:Key="App.Strings.SettingsSubSyncPenalty">分割ペナルティ</system:String>
+    <system:String x:Key="App.Strings.SettingsSubSyncPenalty2">積極的（2）</system:String>
+    <system:String x:Key="App.Strings.SettingsSubSyncPenalty5">標準（5）</system:String>
+    <system:String x:Key="App.Strings.SettingsSubSyncPenalty10">保守的（10）</system:String>
+    <system:String x:Key="App.Strings.SettingsSubSyncPenalty20">非常に保守的（20）</system:String>
+    <system:String x:Key="App.Strings.SettingsSubSyncBackup">同期前に字幕をバックアップ</system:String>
+    <system:String x:Key="App.Strings.SettingsSubSyncBackupHint">毎回個別の .sync.bak ファイルを作成し、既存のバックアップを上書きしません。失敗時は同期をスキップします。</system:String>
 </ResourceDictionary>

@@ -25,6 +25,9 @@ public partial class Config
     public string SubtitleRegex { get; set; } = "";
     
     public bool SubSyncEnabled { get; set; } = true;
+    public bool SubSyncPiecewise { get; set; } = true;
+    public int SubSyncSplitPenalty { get; set; } = 5;
+    public bool SubSyncBackup { get; set; } = true;
     
     // Manual Match Mode Configs
     public string ManualVideoRegex { get; set; } = "";

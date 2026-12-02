@@ -121,9 +121,15 @@ public class SubSyncService(Window target) : ISubSyncService
         await WaitForBootstrap();
 
         // Add tasks to queue
+        var queued = 0;
         foreach (var item in taskList)
         {
-            await AddPostTaskQueue(item.video, item.subtitle);
+            if (await AddPostTaskQueue(item.video, item.subtitle)) queued++;
+        }
+        if (queued == 0)
+        {
+            _program.Log("No subtitle sync tasks were queued.");
+            return;
         }
 
         // Start all sub-sync tasks
@@ -131,25 +137,43 @@ public class SubSyncService(Window target) : ISubSyncService
         var (ok, result) = await _program.StartTask("start", "ready");
         timeDuring.Stop();
 
-        _program?.Log((ok ? $"\ud83d\ude09 {Application.Current.GetResource<string>("App.Strings.SubSyncTasksComplete")}"
+        _program?.Log((ok && queued == taskList.Count ? $"\ud83d\ude09 {Application.Current.GetResource<string>("App.Strings.SubSyncTasksComplete")}"
                           : $"\ud83e\udd72 {Application.Current.GetResource<string>("App.Strings.SubSyncTasksFail")} Data: {result}")
                           + $" [{Application.Current.GetResource<string>("App.Strings.SubSyncTasksDuration")}{timeDuring.ElapsedMilliseconds}ms]\n");
     }
 
-    private async Task AddPostTaskQueue(string video, string subtitle)
+    private async Task<bool> AddPostTaskQueue(string video, string subtitle)
     {
         if (_program == null) throw new Exception("External program not initialized");
 
-        // var postTask = Config.Get().SubSyncCommand;
-        var postTask = "\"{video}\" -i \"{subtitle}\" --overwrite-input";
-        if (string.IsNullOrEmpty(postTask)) return;
+        var config = Config.Get();
+        if (config.SubSyncBackup)
+        {
+            try
+            {
+                var backup = subtitle + ".sync.bak";
+                if (File.Exists(backup))
+                    backup = subtitle + "." + Guid.NewGuid().ToString("N") + ".sync.bak";
+                File.Copy(subtitle, backup, overwrite: false);
+                _program.Log($"Subtitle backup: {backup}");
+            }
+            catch (Exception e)
+            {
+                _program.Log($"[FAIL] Cannot back up {subtitle}: {e.Message}. Sync skipped.");
+                return false;
+            }
+        }
 
-        var command = postTask
-            .Replace("{subtitle}", subtitle)
-            .Replace("{video}", video);
+        var command = $"\"{video}\" -i \"{subtitle}\" --overwrite-input";
+        if (config.SubSyncPiecewise)
+        {
+            var penalty = config.SubSyncSplitPenalty is 2 or 5 or 10 or 20 ? config.SubSyncSplitPenalty : 5;
+            command += $" --split-penalty {penalty}";
+        }
 
         var (added, data) = await _program.SendAndWaitForStatus("add:" + command, "added");
         if (!added) _program.Log($"Add post task to queue failed, Data: {data}");
+        return added;
     }
 
     public Task DownloadFFsubsyncBin() => FFsubsyncDownloader.Download(_target);

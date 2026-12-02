@@ -29,8 +29,11 @@ def serve():
                 try:
                     args = make_parser().parse_args(shlex.split(task))
                     result = run(args)
-                    status("done" if result["retval"] == 0 else "fail", command=task)
+                    success = result["retval"] == 0 and result.get("sync_was_successful", True)
+                    print("[OK] Subtitle sync completed." if success else "[FAIL] Subtitle sync failed.", flush=True)
+                    status("done" if success else "fail", command=task)
                 except (Exception, SystemExit) as exc:
+                    print(f"[FAIL] Subtitle sync failed: {exc}", flush=True)
                     status("fail", command=task, message=str(exc))
             queue.clear()
             status("ready")

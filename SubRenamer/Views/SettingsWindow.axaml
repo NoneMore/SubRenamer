@@ -8,6 +8,7 @@
         Width="800"
         MinWidth="860"
         MinHeight="500"
+        MaxHeight="850"
         SizeToContent="Height"
         CanResize="True"
         x:Class="SubRenamer.Views.SettingsWindow"
@@ -64,6 +65,7 @@
             </StackPanel>
             
             <!-- Main Content -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <Grid ColumnDefinitions="*, 30, *">
                 <!-- Left Column -->
                 <StackPanel Grid.Column="0">
@@ -116,7 +118,7 @@
                         </StackPanel>
                     </Grid>
                     
-                    <Border Height="50" />
+                    <Border Height="10" />
                     
                     <Border Height="15" />
                     <Border BorderThickness=".5" BorderBrush="#D2D4D5"/>
@@ -141,8 +143,23 @@
                     <Border BorderThickness=".5" BorderBrush="#D2D4D5"/>
                     <Border Height="15" />
                     
+                    <CheckBox IsChecked="{Binding SubSyncPiecewise}" Content="{DynamicResource App.Strings.SettingsSubSyncPiecewise}" />
+                    <TextBlock Text="{DynamicResource App.Strings.SettingsSubSyncPiecewiseHint}" Foreground="Gray" FontSize="13" TextWrapping="Wrap" Margin="30,0,0,8" />
+                    <StackPanel Margin="30,0,0,8" Spacing="5" IsEnabled="{Binding SubSyncPiecewise}">
+                        <TextBlock Text="{DynamicResource App.Strings.SettingsSubSyncPenalty}" />
+                        <ComboBox SelectedIndex="{Binding SubSyncPenaltyIndex, Mode=TwoWay}" HorizontalAlignment="Stretch">
+                            <ComboBoxItem Content="{DynamicResource App.Strings.SettingsSubSyncPenalty2}" />
+                            <ComboBoxItem Content="{DynamicResource App.Strings.SettingsSubSyncPenalty5}" />
+                            <ComboBoxItem Content="{DynamicResource App.Strings.SettingsSubSyncPenalty10}" />
+                            <ComboBoxItem Content="{DynamicResource App.Strings.SettingsSubSyncPenalty20}" />
+                        </ComboBox>
+                    </StackPanel>
+                    <CheckBox IsChecked="{Binding SubSyncBackup}" Content="{DynamicResource App.Strings.SettingsSubSyncBackup}" />
+                    <TextBlock Text="{DynamicResource App.Strings.SettingsSubSyncBackupHint}" Foreground="Gray" FontSize="13" TextWrapping="Wrap" Margin="30,0,0,8" />
+                    <Border Height="10" />
                     <CheckBox IsChecked="{Binding UpdateCheckEnabled}" Content="{DynamicResource App.Strings.SettingsUpdateCheck}" />
                 </StackPanel>
             </Grid>
+            </ScrollViewer>
         </DockPanel>
 </Window>

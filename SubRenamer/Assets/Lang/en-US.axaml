@@ -140,4 +140,13 @@ It can be modified to: "[Steins;Gate][$$]*.sc.ass"</system:String>
     <system:String x:Key="App.Strings.SubSyncBinDownloadDone">FFsubsync download successful</system:String>
     <system:String x:Key="App.Strings.ProgressDialogCancel">Cancel</system:String>
     <system:String x:Key="App.Strings.ProgressDialogDone">Done</system:String>
+    <system:String x:Key="App.Strings.SettingsSubSyncPiecewise">Piecewise sync (ALASS-style)</system:String>
+    <system:String x:Key="App.Strings.SettingsSubSyncPiecewiseHint">Turn off to use global alignment. Piecewise sync handles inserted or removed scenes and may take longer.</system:String>
+    <system:String x:Key="App.Strings.SettingsSubSyncPenalty">Split penalty</system:String>
+    <system:String x:Key="App.Strings.SettingsSubSyncPenalty2">Aggressive (2)</system:String>
+    <system:String x:Key="App.Strings.SettingsSubSyncPenalty5">Standard (5)</system:String>
+    <system:String x:Key="App.Strings.SettingsSubSyncPenalty10">Conservative (10)</system:String>
+    <system:String x:Key="App.Strings.SettingsSubSyncPenalty20">Very conservative (20)</system:String>
+    <system:String x:Key="App.Strings.SettingsSubSyncBackup">Back up subtitles before sync</system:String>
+    <system:String x:Key="App.Strings.SettingsSubSyncBackupHint">Creates a separate .sync.bak file for each run without overwriting earlier backups. Sync is skipped if backup fails.</system:String>
 </ResourceDictionary>

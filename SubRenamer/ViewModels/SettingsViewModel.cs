@@ -135,6 +135,44 @@ public partial class SettingsViewModel : ViewModelBase
         set => SetProperty(ref _subSyncExeDownloaded, value);
     }
     
+    private bool _subSyncPiecewise = Config.Get().SubSyncPiecewise;
+    private bool _subSyncBackup = Config.Get().SubSyncBackup;
+    private int _subSyncPenaltyIndex = Config.Get().SubSyncSplitPenalty switch
+    {
+        2 => 0, 10 => 2, 20 => 3, _ => 1
+    };
+
+    public bool SubSyncPiecewise
+    {
+        get => _subSyncPiecewise;
+        set
+        {
+            Config.Get().SubSyncPiecewise = value;
+            SetProperty(ref _subSyncPiecewise, value);
+        }
+    }
+
+    public int SubSyncPenaltyIndex
+    {
+        get => _subSyncPenaltyIndex;
+        set
+        {
+            if (value < 0 || value > 3) return;
+            Config.Get().SubSyncSplitPenalty = new[] { 2, 5, 10, 20 }[value];
+            SetProperty(ref _subSyncPenaltyIndex, value);
+        }
+    }
+
+    public bool SubSyncBackup
+    {
+        get => _subSyncBackup;
+        set
+        {
+            Config.Get().SubSyncBackup = value;
+            SetProperty(ref _subSyncBackup, value);
+        }
+    }
+
     [RelayCommand]
     private void OpenLink(string url) => BrowserHelper.OpenBrowserAsync(url);
 

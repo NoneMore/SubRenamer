@@ -120,10 +120,11 @@ jobs:
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v2.4.0-ffsubsync-0.5.1-{0}', github.run_number) }}
           target_commitish: ${{ github.sha }}
-          name: SubRenamer with FFsubsync 0.5.1
+          name: SubRenamer with FFsubsync 0.5.1 - Piecewise sync
           body: |
             Bundled FFsubsync 0.5.1 with SubRenamer-compatible server mode and a local FFT short-reference boundary fix.
-            All four platform builds must pass the frozen-engine sync smoke test.
+            All four platform builds must pass global and piecewise frozen-engine sync tests.
+            Piecewise sync is enabled by default, with selectable penalty and pre-sync backup.
             Optional Torch/Whisper features are not bundled. FFmpeg 6.1.1 is included.
           files: release/*
           fail_on_unmatched_files: true
