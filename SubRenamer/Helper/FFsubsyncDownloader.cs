@@ -14,7 +14,7 @@ public class FFsubsyncDownloader
     {
         var path = Path.Combine(Config.ConfigDir, "ffsubsync_bin");
         var url =
-            $"https://github.com/qwqcode/ffsubsync-bin/releases/latest/download/ffsubsync_bin_{SystemInfo.GetOSArchPair().Replace("windows", "win")}";
+            $"https://github.com/NoneMore/SubRenamer/releases/latest/download/ffsubsync_bin_{SystemInfo.GetOSArchPair().Replace("windows", "win")}";
         var dialog = MessageBoxHelper.ShowProgress(parentWindow,
             Application.Current.GetResource<string>("App.Strings.SubSyncBinDownloadTitle") ?? "",
             Application.Current.GetResource<string>("App.Strings.SubSyncBinDownloadDesc") ?? "");
